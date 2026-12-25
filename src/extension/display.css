@@ -1,0 +1,44 @@
+/* Outline: the count sits beside the heading and never shrinks. A long heading shortens instead. */
+.navigation-item [data-outline-word-count] {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+.navigation-item [data-outline-word-count] > .navigation-item-content {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.navigation-item [data-outline-word-count]::after {
+  content: attr(data-outline-word-count);
+  flex: none;
+  white-space: pre;
+  opacity: 0.75;
+}
+
+#outline-word-count-pill {
+  position: fixed;
+  right: 72px;
+  bottom: 24px;
+  z-index: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #444746;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 12%);
+  font: 13px/18px "Google Sans", Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+#outline-word-count-pill.dark {
+  background: #2d2f31;
+  color: #c4c7c5;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 16%);
+}
+@media print {
+  #outline-word-count-pill {
+    display: none;
+  }
+}
