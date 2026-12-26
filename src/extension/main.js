@@ -1,14 +1,16 @@
 // Joins the parts together inside a Google Docs page.
+import { documentPath, isBeingCreated } from "../address.js";
 import { createTracker } from "../tracker.js";
-import { fetchExport, isDocument } from "./export.js";
+import { fetchExport } from "./export.js";
 import { drawOutline, readOutline, watchOutline } from "./outline.js";
 import { drawPill } from "./pill.js";
 import { getDisplay, onDisplayChange } from "./settings.js";
 
 const SAVE_PAUSE = 800;
+const ADDRESS_POLL = 200;
 
 export async function start() {
-  if (!isDocument()) return;
+  if (!(await documentReady())) return;
 
   let display = await getDisplay();
   let state = null;
@@ -51,6 +53,13 @@ export async function start() {
   watchSaving(() => tracker.onFormatting());
 
   document.dispatchEvent(new CustomEvent("outline-word-count:hello"));
+}
+
+/** Waits for a new document to be given its own address. False if this page is not a document at all. */
+async function documentReady() {
+  if (!documentPath(location.pathname) && !isBeingCreated(location.pathname)) return false;
+  while (!documentPath(location.pathname)) await new Promise((done) => setTimeout(done, ADDRESS_POLL));
+  return true;
 }
 
 /** Google's "Saving…" badge is the only sign of a change that alters neither the text nor the outline. */

@@ -1,4 +1,4 @@
-// Reads Google Docs' outline and adds counts to it.
+// Reads Google Docs' outline and adds counts to it: one for each heading, and the total for the current tab.
 //
 // The counts are drawn by CSS from an attribute (see display.css). Nothing is inserted into Google's
 // outline, so its entries still work as before and a count can never appear twice.
@@ -9,10 +9,19 @@ import { outlineSuffix } from "../wording.js";
 const ATTRIBUTE = "data-outline-word-count";
 const TITLE = ".navigation-item-content";
 
-/** The current tab's outline, folded or not. Google keeps one in the page for every document tab. */
-function currentList() {
+/** Google keeps an entry in the page for every document tab. This is the current one. */
+function currentTab() {
   const tab = new URLSearchParams(location.search).get("tab") ?? "t.0";
-  const container = document.getElementById(`chapter-container-${tab === "t.0" ? "" : tab}`);
+  return document.getElementById(`chapter-container-${tab === "t.0" ? "" : tab}`);
+}
+
+/** The current tab's name. Subtabs are nested inside the entry, so only its own row is searched. */
+const tabLabel = () =>
+  currentTab()?.querySelector(":scope > .chapter-item > .chapter-item-label-and-buttons-container .chapter-label-container");
+
+/** The current tab's outline, folded or not. */
+function currentList() {
+  const container = currentTab();
   if (container) return container.querySelector(":scope > .chapter-item .navigation-item-list");
   const lists = document.querySelectorAll(".navigation-item-list");
   return lists.length === 1 ? lists[0] : null;
@@ -34,6 +43,8 @@ export function readOutline() {
 
 export function drawOutline(state) {
   const labels = new Map();
+  const tab = state && tabLabel();
+  if (tab) labels.set(tab, outlineSuffix(state.analysis.total));
   const elements = (state && titles()) ?? [];
   if (elements.length > 0) {
     const counts = new Map(state.analysis.headings.map(({ paragraph, count }) => [paragraph, count]));

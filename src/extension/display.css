@@ -1,15 +1,16 @@
-/* Outline: the count sits beside the heading and never shrinks. A long heading shortens instead. */
-.navigation-item [data-outline-word-count] {
+/* Outline: the count sits beside the heading or tab name and never shrinks. A long name shortens instead. */
+[data-outline-word-count] {
   display: flex;
   align-items: baseline;
   min-width: 0;
   max-width: 100%;
 }
-.navigation-item [data-outline-word-count] > .navigation-item-content {
+[data-outline-word-count] > .navigation-item-content,
+[data-outline-word-count] > .chapter-label-content {
   flex: 0 1 auto;
   min-width: 0;
 }
-.navigation-item [data-outline-word-count]::after {
+[data-outline-word-count]::after {
   content: attr(data-outline-word-count);
   flex: none;
   white-space: pre;

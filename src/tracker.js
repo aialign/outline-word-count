@@ -3,6 +3,7 @@
 // The live text is always current but has no heading levels. The export has levels but lags a second
 // or so behind. The outline is current but incomplete. A count is shown only when they agree.
 
+import { chipCount } from "./chips.js";
 import { applyStyles, bodyLines, compareOutline, paragraphAt } from "./matching.js";
 import { analyse } from "./sections.js";
 
@@ -10,6 +11,7 @@ const RETRY_DELAYS = [700, 700, 700, 1000, 1500, 3000, 6000, 15000, 30000, 60000
 const STALE_LIMIT = 3500; // Unconfirmed counts are removed after this long.
 const SETTLE_TIME = 2500; // An export fetched this long after the last change is taken at its word.
 const SAVE_TIME = 6000; // Google saves a change within this long of its being made.
+const CHIP_QUIET = 6000; // A chip can change without the text changing, so re-check this long after a save.
 const AUDIT_QUIET = 5000; // Wait for a pause this long before a routine re-check...
 const AUDIT_INTERVAL = 60000; // ...and do not re-check more often than this.
 
@@ -178,7 +180,11 @@ export function createTracker({ fetchExport, readOutline, render, clock }) {
     /** Something was saved, but neither the text nor the outline changed: perhaps a paragraph's style. */
     onFormatting() {
       // Usually this is only the saving of a change that is already being dealt with.
-      if (text === null || clock.now() - changedAt < SAVE_TIME) return;
+      if (text === null) return;
+      if (clock.now() - changedAt < SAVE_TIME) {
+        if (lines.some((line) => chipCount(line) > 0)) later("chips", CHIP_QUIET, fetchNow);
+        return;
+      }
       changedAt = clock.now();
       attempts = 0;
       later("retry", SETTLE_TIME, fetchNow);

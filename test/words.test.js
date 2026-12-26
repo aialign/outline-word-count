@@ -70,6 +70,16 @@ test("table markers are not words", () => {
   assert.equal(countWords("\u0010\u0012\u001Ccell\n\u001Cnext\n\u0012\u001Crow two\n\u001C\n\u0011"), 4);
 });
 
+// Google puts these at the start and end of a table of contents, the second on a line of its own.
+test("the markers around a table of contents are not words", () => {
+  assert.equal(countWords("Contents\n\uEC011. Introduction\n2. Conclusion\n\n\uEC00\nNext"), 6);
+});
+
+test("the edges of an equation separate words", () => {
+  assert.equal(countWords("bb\u001Ax+y\u001E cc"), 4);
+  assert.equal(countWords("bb\u001Ax+y\u001Ecc"), 4);
+});
+
 test("empty and blank text", () => {
   for (const text of ["", " ", "\n", "\t \n"]) assert.equal(countWords(text), 0);
 });

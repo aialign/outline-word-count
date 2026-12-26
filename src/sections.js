@@ -1,6 +1,7 @@
 // Section and counting logic. Pure: no browser, no Google Docs.
 //
-// A document is an array of paragraphs, in order: { text: string, level: 0 | 1..6 }.
+// A document is an array of paragraphs, in order: { text: string, level: 0 | 1..6, full?: string }.
+// `full` is the text with its smart chips filled in, where it has any.
 // Level 0 means "not a heading" (Normal text, Title, Subtitle).
 
 import { countWords, stripMarkers } from "./words.js";
@@ -11,9 +12,11 @@ export function isHeading(paragraph) {
 }
 
 /**
- * Calculates every section count once, for both the outline and the pill.
+ * Calculates every count once, for the outline, the tab and the pill. A section includes its own
+ * heading, so the total is always Heading 0 plus every outermost section.
  *
  * @returns {{
+ *   total: number,
  *   headingZero: number,
  *   headings: Array<{ paragraph: number, level: number, text: string, count: number }>
  * }}
@@ -22,27 +25,24 @@ export function analyse(paragraphs, count = countWords) {
   const headings = [];
   const open = []; // Headings whose sections have not ended yet, outermost first.
   let headingZero = 0;
+  let total = 0;
 
   paragraphs.forEach((paragraph, index) => {
-    const words = count(paragraph.text);
-    const heading = isHeading(paragraph);
+    const words = count(paragraph.full ?? paragraph.text);
+    total += words;
 
-    if (heading) {
+    if (isHeading(paragraph)) {
       while (open.length > 0 && open.at(-1).level >= paragraph.level) open.pop();
-    }
-
-    for (const section of open) section.count += words;
-
-    if (heading) {
       const section = { paragraph: index, level: paragraph.level, text: paragraph.text, count: 0 };
       headings.push(section);
       open.push(section);
-    } else if (headings.length === 0) {
-      headingZero += words;
     }
+
+    if (headings.length === 0) headingZero += words;
+    for (const section of open) section.count += words;
   });
 
-  return { headingZero, headings };
+  return { total, headingZero, headings };
 }
 
 /**
@@ -61,9 +61,14 @@ export function containingSections(analysis, caretParagraph) {
   return found.reverse();
 }
 
-/** The numbers for the pill, outermost first. Heading 0 applies only before the first heading. */
+/**
+ * The numbers for the pill: containing sections from innermost to outermost, then the total.
+ * Heading 0 stands in for the section before the first heading. A repeated number is given once.
+ */
 export function pillCounts(analysis, caretParagraph) {
-  const sections = containingSections(analysis, caretParagraph);
-  if (sections.length === 0) return [analysis.headingZero];
-  return sections.map((i) => analysis.headings[i].count);
+  const sections = containingSections(analysis, caretParagraph).reverse();
+  const counts = sections.map((i) => analysis.headings[i].count);
+  if (counts.length === 0) counts.push(analysis.headingZero);
+  counts.push(analysis.total);
+  return counts.filter((count, i) => count !== counts[i - 1]);
 }

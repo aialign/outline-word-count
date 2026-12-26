@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analyse } from "../src/sections.js";
 
-// A real document's live text and heading levels, with the figure Google Docs gave when each
-// section was selected. Recorded 25 December 2026. "#" is how a footnote reference appears.
+// A real document's live text and heading levels, with the figure Google Docs gave when the text
+// beneath each heading was selected. A section also includes its own heading, given separately here. Recorded 25 December 2026. "#" is how a footnote reference appears.
 test("every section matches Google's own count", () => {
   const text =
     "Opening words before any heading.\nAlpha\nOne two three four five.\nBeta\nSix seven eight.\nGamma\n" +
@@ -16,5 +16,7 @@ test("every section matches Google's own count", () => {
 
   const result = analyse(lines.map((line, i) => ({ text: line, level: Number(levels[i]) })));
   assert.equal(result.headingZero, 5);
-  assert.deepEqual(result.headings.map(({ count }) => count), [34, 3, 11, 3, 4, 11, 9, 7, 5, 12]);
+  const beneath = [34, 3, 11, 3, 4, 11, 9, 7, 5, 12];
+  const headings = [1, 1, 1, 1, 1, 2, 2, 2, 2, 1];
+  assert.deepEqual(result.headings.map(({ count }) => count), beneath.map((count, i) => count + headings[i]));
 });

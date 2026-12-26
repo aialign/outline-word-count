@@ -1,6 +1,8 @@
 // Works out which live paragraphs are headings, and which outline entry belongs to which heading.
 // Pure. When the answer is uncertain, these functions say so instead of guessing.
 
+import { chipCount, fillChips, readChips } from "./chips.js";
+
 const SEGMENT_START = "\u0003";
 
 /** The main text's paragraphs, from Google Docs' live text. Headers and notes follow a second U+0003. */
@@ -29,7 +31,7 @@ export function paragraphAt(liveText, offset) {
  * white space, control characters, and the stand-ins for notes (#), images (*) and rules (-).
  */
 export function keyOf(text) {
-  return text.replace(/[\s\u0000-\u001F\u200B-\u200D\u2060\uFEFF#*-]+/g, "");
+  return text.replace(/[\s\u0000-\u001F\u200B-\u200D\u2060\uFEFF\uEC00\uEC01#*-]+/g, "");
 }
 
 /**
@@ -103,16 +105,20 @@ function longestIncreasing(candidates) {
 const NEARBY = 4;
 
 /**
- * Carries styles from known paragraphs to the live ones.
+ * Carries styles, and the words of smart chips, from known paragraphs to the live ones.
  *
- * @param {Array<{ text: string, level: number, title?: boolean }>} known
+ * @param {Array<{ text: string, level: number, title?: boolean, chips?: string[] }>} known
+ *   Either the export, or paragraphs this function returned before.
  * @param {string[]} lines
- * @returns {Array<{ text: string, level: number, title: boolean }> | null} null when a heading's place is uncertain
+ * @returns {Array<{ text: string, level: number, title: boolean, chips?: string[], full?: string }> | null}
+ *   `full` is the text with its chips filled in. null when a heading's place or a chip's words are uncertain.
  */
 export function applyStyles(known, lines) {
   const a = known.map((paragraph) => keyOf(paragraph.text));
   const b = lines.map(keyOf);
   const pairs = align(a, b);
+  const withChips = lines.flatMap((text, j) => (chipCount(text) > 0 ? [j] : []));
+  if (withChips.length > 0) pairChips(known, lines, a, b, pairs);
   const taken = new Set(pairs);
   const result = lines.map((text) => ({ text, level: 0, title: false }));
 
@@ -132,7 +138,60 @@ export function applyStyles(known, lines) {
     result[j].level = level;
     result[j].title = title;
   }
+
+  const source = new Map(pairs.map((j, i) => [j, i]));
+  for (const j of withChips) {
+    const i = source.get(j);
+    if (i === undefined) return null;
+    const chips = chipsFrom(known[i], lines[j]);
+    if (!chips) return null;
+    for (let d = -NEARBY; d <= NEARBY; d += 1) {
+      if (unmatchedKnown(i + d) && a[i + d] === b[j]) return null;
+      if (unmatchedLine(j + d) && b[j + d] === b[j]) return null;
+    }
+    result[j].chips = chips;
+    result[j].full = fillChips(lines[j], chips);
+  }
   return result;
+}
+
+/** The words of a line's chips, or null if this known paragraph cannot supply them. */
+function chipsFrom(paragraph, line) {
+  if (paragraph.chips) return paragraph.chips.length === chipCount(line) ? paragraph.chips : null;
+  return chipCount(paragraph.text) > 0 ? null : readChips(line, paragraph.text);
+}
+
+/**
+ * Pairs lines that hold chips with the export, whose text differs because it has the chips' words.
+ * Works on the gaps between paragraphs already paired, and leaves anything doubtful unpaired.
+ */
+function pairChips(known, lines, a, b, pairs) {
+  const fits = (i, j) => a[i] === b[j] || (chipCount(lines[j]) > 0 && chipsFrom(known[i], lines[j]) !== null);
+  let [i0, j0] = [0, 0];
+  for (let i = 0; i <= known.length; i += 1) {
+    if (i < known.length && pairs[i] < 0) continue;
+    const j1 = i < known.length ? pairs[i] : lines.length;
+    pairGap(i0, i, j0, j1);
+    [i0, j0] = [i + 1, j1 + 1];
+  }
+
+  function pairGap(iStart, iEnd, jStart, jEnd) {
+    const size = iEnd - iStart;
+    const all = Array.from({ length: Math.max(0, jEnd - jStart) }, (_, n) => n);
+    if (size === all.length && all.every((n) => fits(iStart + n, jStart + n))) {
+      for (const n of all) pairs[iStart + n] = jStart + n;
+      return;
+    }
+    let after = iStart;
+    for (const n of all) {
+      if (chipCount(lines[jStart + n]) === 0) continue;
+      const options = [];
+      for (let i = iStart; i < iEnd; i += 1) if (fits(i, jStart + n)) options.push(i);
+      if (options.length !== 1 || options[0] < after) continue;
+      pairs[options[0]] = jStart + n;
+      after = options[0] + 1;
+    }
+  }
 }
 
 /**
@@ -147,7 +206,7 @@ export function applyStyles(known, lines) {
 export function compareOutline(entries, paragraphs) {
   const candidates = [];
   paragraphs.forEach((paragraph, index) => {
-    const key = keyOf(paragraph.text);
+    const key = keyOf(paragraph.full ?? paragraph.text);
     if (key !== "" && (paragraph.level > 0 || paragraph.title)) candidates.push({ key, index, level: paragraph.level });
   });
   const keys = entries.map((entry) => keyOf(entry.text));
