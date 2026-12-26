@@ -3,7 +3,7 @@
   "name": "Outline Word Count for Google Docs™",
   "short_name": "Outline Word Count",
   "version": "1.0.0",
-  "description": "Shows how many words are in each section of a Google Doc. Google Docs is a trademark of Google LLC.",
+  "description": "See the word count of every chapter and section in Google Docs' outline, updated as you write.",
   "homepage_url": "https://github.com/aialign/outline-word-count",
   "minimum_chrome_version": "111",
   "permissions": ["contextMenus", "storage"],
