@@ -20,12 +20,13 @@ There are no targets, warnings or panels, and it never changes your document.
 
 ## Install
 
-The extension is not in the Chrome Web Store yet. To load it yourself:
+**To use the extension**, install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/mhdojhpcagemfiebcejebaiimhmaifbo), in Chrome or Brave,
+then reload any Google Docs that are already open.
 
-1. Download this repository and unzip it.
-2. Open `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the folder.
-4. Reload any Google Docs that are already open.
+The store page will not open until Google has approved the first version.
+
+**To change the code**, run your own copy instead: see [Development](#development).
 
 ## Use
 
@@ -66,13 +67,26 @@ Google does not publish its counting rules, so they were worked out by testing s
 
 ## Development
 
+You only need this if you want to work on the extension yourself.
+
+1. Make a local copy:
+
+   ```bash
+   git clone https://github.com/aialign/outline-word-count.git
+   ```
+
+2. Open `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the `outline-word-count` folder.
+4. If you also have the store version, turn it off, so that only one copy runs.
+5. Reload any Google Docs that are already open.
+
+After changing the code, click the extension's reload button on the extensions page, then reload your documents.
+
 There is no build step and nothing to install. Tests need Node 22 or later:
 
 ```bash
 npm test
 ```
-
-After changing the code, click the extension's reload button on the extensions page, then reload your documents.
 
 The counting logic is in `src/`, and everything that touches the browser is in `src/extension/`.
 

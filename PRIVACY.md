@@ -12,8 +12,8 @@ the page is open.
 
 ## What it requests
 
-To find out which paragraphs are headings, it asks Google Docs for an export of the document you already have
-open. That request goes to Google, using your existing sign-in. It is the only network request it makes.
+To find out which paragraphs are headings, and to read the words shown in smart chips, it asks Google Docs for
+an export of the document you already have open. That request goes to Google, using your existing sign-in. It is the only network request it makes.
 
 ## What it stores
 
