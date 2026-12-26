@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { analyse } from "../src/sections.js";
 
 // A real document's live text and heading levels, with the figure Google Docs gave when the text
-// beneath each heading was selected. A section also includes its own heading, given separately here. Recorded 25 December 2026. "#" is how a footnote reference appears.
+// beneath each heading was selected. A section also includes its own heading, given separately here.
+// Recorded 25 December 2026. "#" is how a footnote reference appears.
 test("every section matches Google's own count", () => {
   const text =
     "Opening words before any heading.\nAlpha\nOne two three four five.\nBeta\nSix seven eight.\nGamma\n" +

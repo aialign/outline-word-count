@@ -7,7 +7,7 @@
 import { countWords, stripMarkers } from "./words.js";
 
 /** A blank paragraph with a heading style is not a heading. */
-export function isHeading(paragraph) {
+function isHeading(paragraph) {
   return paragraph.level >= 1 && paragraph.level <= 6 && stripMarkers(paragraph.text).trim() !== "";
 }
 

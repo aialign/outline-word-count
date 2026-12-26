@@ -1,5 +1,5 @@
-// Fetches the current tab from Google Docs' own export, for its heading levels. This is the
-// extension's only network request, and it goes to the document that is already open.
+// Fetches the current tab from Google Docs' own export, for its heading levels and the words of its smart
+// chips. This is the extension's only network request, and it goes to the document that is already open.
 
 import { documentPath } from "../address.js";
 import { BOUNDARY } from "../chips.js";

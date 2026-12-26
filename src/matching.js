@@ -30,7 +30,7 @@ export function paragraphAt(liveText, offset) {
  * Text reduced to what the live text, the export and the outline all agree on. They differ in
  * white space, control characters, and the stand-ins for notes (#), images (*) and rules (-).
  */
-export function keyOf(text) {
+function keyOf(text) {
   return text.replace(/[\s\u0000-\u001F\u200B-\u200D\u2060\uFEFF\uEC00\uEC01#*-]+/g, "");
 }
 

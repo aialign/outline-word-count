@@ -106,7 +106,7 @@ test("an insertion point inside a heading belongs to that heading", () => {
   assert.equal(pill(NESTED, 0), "1,408 of 1,510 words");
 });
 
-// An independent, deliberately way of working out sections, compared on random documents.
+// An independent, deliberately simple way of working out sections, compared on random documents.
 test("matches a literal reading of the definitions", () => {
   let seed = 1;
   const random = (n) => (seed = (seed * 48271) % 2147483647) % n;

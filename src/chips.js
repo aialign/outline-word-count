@@ -3,6 +3,7 @@
 
 const CHIPS = /[\uE900-\uE9FF]/g;
 const CHIP_RUNS = /[\uE900-\uE9FF]+/g; // Chips with nothing between them.
+
 /** Put between the text of neighbouring elements when the export is read. Ignored in comparisons and counts. */
 export const BOUNDARY = "\u0000";
 
