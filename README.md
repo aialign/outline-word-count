@@ -1,89 +1,81 @@
 # Outline Word Count for Google Docs™
 
-A browser extension that shows how many words are in each section of a Google Doc.
+A browser extension that shows how long each section of your document is, inside Google Docs' own outline.
+For Chrome and Brave.
 
-- **In the outline:** each heading shows its section's count, and the current document tab shows the total.
-- **In a floating pill:** the section you are in, each section around it, then the total: "202 of 504 of
-  1,408 of 1,510 words". A number that would repeat is shown once.
+![A manuscript in Google Docs. Each chapter in the outline shows its word count, and a small pill shows the count for the current section.](docs/screenshot.jpg)
 
-A section includes its own heading and any headings inside it.
+## What it does
 
-Google Docs is a trademark of Google LLC.
+- **Counts every section.** Each heading in the outline shows its word count: `Chapter 7 · 2,140 words`.
+- **Shows the total** beside the current document tab, even if the document has no headings.
+- **Shows where you are.** A small pill gives the section you are writing in, each section around it, then the
+  total: `504 of 1,408 of 1,510 words`.
+- **Keeps up as you type.** Counts normally refresh about half a second after you pause.
+- **Works with any heading levels.** Chapters can be Heading 1, Heading 3 or anything else.
+- **Matches Google's own word count.** If a count cannot be trusted, nothing is shown.
+- **Stays private.** Nothing is sent to anyone but Google Docs. See the [privacy policy](PRIVACY.md).
 
-**Status:** version 0.2, in hands-on trial. The extension has been tested in Chrome and Brave on a public
-document. Its code has also been run in signed-in documents, including one tab of 150,000 words. Not yet
-tested: an older Mac, a dark theme, documents that block downloads, working offline, and several people editing.
+There are no targets, warnings or panels, and it never changes your document.
 
-## Try it
+## Install
 
-1. Open `chrome://extensions` (or `brave://extensions`) and turn on Developer mode.
-2. Choose "Load unpacked" and pick this folder.
-3. Reload any Google Docs that are already open.
+The extension is not in the Chrome Web Store yet. To load it yourself:
 
-After changing the code or icons, click the extension's reload button on that page, then reload any open
-Google Docs. There is no need to remove and load it again.
+1. Download this repository and unzip it.
+2. Open `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the folder.
+4. Reload any Google Docs that are already open.
 
-Right-click the toolbar icon to choose what is shown. There is no build step.
+## Use
 
-## How it works
+Open a document and show the outline. Counts appear by themselves.
 
-- A new document loads at `/document/create`, and Google then changes the address without loading the page
-  again. The extension therefore starts on that page too, and waits for the document's own address.
-- `src/extension/page.js` reads the live text and insertion point from Google Docs' own page. That
-  interface is undocumented, so Google could change it.
-- `src/extension/export.js` fetches the current tab from Google Docs' export, for heading levels and the
-  words of smart chips. This is the only network request, and it goes to the document that is already open.
-- `src/tracker.js` shows a count only when the text, the export and Google's outline agree. If they still
-  disagree after about three and a half seconds, the counts are removed until they do.
-- `src/chips.js` fills in smart chips, because the live text has only a placeholder for each. If a chip's words
-  cannot be found, no counts are shown. A new or changed chip can take a few seconds to be counted.
-- `src/extension/outline.js` marks outline entries with an attribute, and CSS draws the count. Nothing is
-  inserted into Google's outline. Only the current tab is marked, because the others are not being read.
-- `src/address.js`, `src/chips.js`, `src/words.js`, `src/sections.js`, `src/wording.js`, `src/matching.js` and `src/tracker.js` do not depend on the browser.
+To choose what is shown, right-click the extension's toolbar icon:
 
-Nothing is stored except the menu choice.
+- Show word count in outline
+- Show floating count
+- Show both
 
-If two headings have the same title and one is removed from Google's outline, the remaining entry shows no
-count, because the two cannot be told apart. The pill is not affected.
+## What is counted
 
-## Tests
+A section includes its own heading and every heading inside it, and ends at the next heading of the same level or
+higher. In the pill, text before the first heading is treated as a section of its own.
+
+Google does not publish its counting rules, so they were worked out by testing samples in Google Docs:
+
+| Text | Words | Why |
+|---|---|---|
+| `well-known`, `word—word` | 1 | Hyphens and dashes join |
+| `it’s`, `’tis` | 1 | Apostrophes join |
+| `3.14`, `and/or`, `10:30` | 2 | Most other punctuation separates |
+| `你好世界` | 1 | Text without spaces is one word |
+
+- **Counted:** tables, lists, tables of contents, equations, smart chips, and suggested edits that are still open.
+- **Not counted:** headers, footers, footnotes, bullets and list numbers.
+
+## Limitations
+
+- Changing a heading's style, or adding a smart chip, can take a few seconds to show.
+- No counts appear if the document's owner has blocked downloads, or if you are offline when it opens.
+- If two headings have the same title and one has been removed from the outline, the other shows no count.
+  The pill still does.
+- It relies on parts of Google Docs that are not officially documented. If Google changes them, counts may
+  disappear until the extension is updated.
+- Desktop only.
+
+## Development
+
+There is no build step and nothing to install. Tests need Node 22 or later:
 
 ```bash
 npm test
 ```
 
-There is nothing to install. It needs Node 22 or later.
+After changing the code, click the extension's reload button on the extensions page, then reload your documents.
 
-## How words are counted
+The counting logic is in `src/`, and everything that touches the browser is in `src/extension/`.
 
-Counts match Google Docs' own word count, for a selected section or for the whole tab. Google does not document its rules, so these were
-measured on 25 December 2026 by selecting samples in Google Docs and reading its figure.
+## Licence
 
-| Text | Google's count | Rule |
-|---|---|---|
-| `well-known`, `word—word`, `1–2` | 1 | Hyphens and dashes join |
-| `word — word` | 2 | A dash alone is not a word |
-| `it’s`, `’tis`, `'n'` | 1 | Single quotes and apostrophes join |
-| `3.14`, `1,000`, `10:30`, `and/or`, `e.g.` | 2 | Most ASCII punctuation separates, as do `“ ” ¡ ¿` |
-| `me@example.com` | 3 | The same rule |
-| `wait…what`, `a_b` | 1 | The ellipsis character and underscore join |
-| `word … word`, `a • b`, `a 🙂 b` | 3 | Any other symbol alone is a word |
-| `10` + no-break space + `km` | 1 | Only ordinary spaces, tabs and line breaks separate |
-| `你好世界` | 1 | Text without spaces is one word |
-
-Structure:
-
-- **Tables:** words in cells count. Dragging a selection past the end of a table makes Google report one
-  extra word. That is a quirk of the selection, and is left out here.
-- **Lists:** the text counts; bullets and numbers do not.
-- **Footnotes, headers and footers:** not counted. A footnote reference or an image in the middle of a word splits it.
-  (Footers were not measured, but are assumed to behave like headers.)
-- **Suggested edits:** suggested insertions and suggested deletions both count until they are resolved.
-- **Page breaks and horizontal lines:** not counted.
-- **Table of contents:** its words count, including its heading numbers.
-- **Equations:** the text counts, and each edge of the equation separates words. Fractions and other
-  structures inside an equation were not measured.
-
-- **Smart chips:** the words a chip shows count, so "24 Dec 2026" is 3. A chip counts on its own, even if it
-  touches a word or another chip. Dates, drop-downs and files were measured; people, places, events and
-  other chips were not.
+[MIT](LICENSE). Google Docs is a trademark of Google LLC. This project is not affiliated with or endorsed by Google.

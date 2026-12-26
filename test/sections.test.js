@@ -18,12 +18,12 @@ const NESTED = [
 
 const SKIPPED = [h(1, "Alpha"), copy(100), h(3, "Beta"), copy(50), h(2, "Gamma"), copy(70)];
 
-test("9.1 nested headings", () => {
+test("nested headings", () => {
   assert.deepEqual(counts(NESTED), [1408, 504, 202, 402, 102]);
   assert.equal(analyse(NESTED).total, 1510);
 });
 
-test("5.2 pill wording, by insertion point", () => {
+test("pill wording, by insertion point", () => {
   assert.equal(pill(NESTED, 1), "1,408 of 1,510 words");
   assert.equal(pill(NESTED, 3), "504 of 1,408 of 1,510 words");
   assert.equal(pill(NESTED, 5), "202 of 504 of 1,408 of 1,510 words");
@@ -32,7 +32,7 @@ test("5.2 pill wording, by insertion point", () => {
   assert.equal(pill([copy(85), ...NESTED], 0), "85 of 1,595 words");
 });
 
-test("9.2 skipped levels", () => {
+test("skipped levels", () => {
   assert.deepEqual(counts(SKIPPED), [223, 51, 71]);
   assert.equal(pill(SKIPPED, 1), "223 words");
   assert.equal(pill(SKIPPED, 3), "51 of 223 words");
@@ -92,7 +92,7 @@ test("a repeated number is shown once, wherever it falls", () => {
   assert.equal(pill([copy(0), h(1, "One"), copy(4)], 0), "0 of 5 words");
 });
 
-test("5.3 wording", () => {
+test("singular, plural and thousands", () => {
   assert.equal(outlineSuffix(1), " · 1 word");
   assert.equal(outlineSuffix(2140), " · 2,140 words");
   assert.equal(outlineSuffix(0), " · 0 words");
@@ -106,7 +106,7 @@ test("an insertion point inside a heading belongs to that heading", () => {
   assert.equal(pill(NESTED, 0), "1,408 of 1,510 words");
 });
 
-// An independent, deliberately naive reading of section 3, compared on random documents.
+// An independent, deliberately way of working out sections, compared on random documents.
 test("matches a literal reading of the definitions", () => {
   let seed = 1;
   const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
