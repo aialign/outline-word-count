@@ -21,10 +21,8 @@ There are no targets, warnings or panels, and it never changes your document.
 ## Install
 
 **To use the extension**, install it from the
-[Chrome Web Store](https://chromewebstore.google.com/detail/mhdojhpcagemfiebcejebaiimhmaifbo), in Chrome or Brave,
+[Chrome Web Store](https://chromewebstore.google.com/detail/outline-word-count-for-go/mhdojhpcagemfiebcejebaiimhmaifbo), in Chrome or Brave,
 then reload any Google Docs that are already open.
-
-The store page will not open until Google has approved the first version.
 
 **To change the code**, run your own copy instead: see [Development](#development).
 
